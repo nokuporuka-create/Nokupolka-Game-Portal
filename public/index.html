@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>魔界のゲーム図書館 | 無料で遊べるオリジナルゲーム</title>
+<meta name="description" content="個人制作のオリジナルゲームを無料で公開するサイト「魔界のゲーム図書館」。2日に1本を目標に、新しいゲームを公開していきます。">
+<meta name="theme-color" content="#0c0713">
+
+<!-- SNSで共有されたときの表示（OGP） -->
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:site_name" content="魔界のゲーム図書館">
+<meta property="og:title" content="魔界のゲーム図書館">
+<meta property="og:description" content="魔王が支配する、終わらないゲームの世界へ。個人制作のオリジナルゲームを無料で公開しています。">
+<meta property="og:image" content="images/ogp.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="玉座の間で指をさす、赤い角と黒い翼の女性魔王">
+<meta name="twitter:card" content="summary_large_image">
+<!-- 【公開後に設定】サイトのURLが決まったら、
+     1. 上の og:image を https:// から始まるURLに変える（変えないとSNSで画像が出ないことがあります）
+     2. 下の2行の「サイトのURL」を書き換え、この行と最後の行のコメント記号を外す
+<link rel="canonical" href="サイトのURL">
+<meta property="og:url" content="サイトのURL">
+-->
+
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23180c26'/%3E%3Cpath d='M8 13C4 10 5 5 8 3c0 4 2 6 5 7zM24 13c4-3 3-8 0-10 0 4-2 6-5 7z' fill='%23b3263f'/%3E%3Cpath d='M16 14c-3-2-7-2-11-1v13c4-1 8-1 11 1 3-2 7-2 11-1V13c-4-1-8-1-11 1z' fill='%23d3ae66'/%3E%3Cpath d='M16 15v11' stroke='%23180c26' stroke-width='1.5'/%3E%3C/svg%3E">
+<link rel="preload" as="image" href="images/demon-queen.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Metamorphous&family=Zen+Antique&family=Zen+Kaku+Gothic+New:wght@400;700&display=swap" rel="stylesheet">
+
+<style>
+/* ---------- 色・文字の設定 ---------- */
+:root {
+  --abyss: #0c0713;      /* 背景の黒 */
+  --hall: #160d22;       /* 一段明るい面 */
+  --velvet: #24153a;     /* 深紫 */
+  --edge: #41295c;       /* 枠線 */
+  --arcane: #a673f0;     /* 魔法の紫 */
+  --wine: #7a1a35;       /* ワインレッド */
+  --gold: #d3ae66;       /* 金 */
+  --paper: #f0e8e0;      /* 本文 */
+  --mist: #bfb0cc;       /* 補足の文字 */
+
+  --latin: "Metamorphous", "Zen Antique", "Yu Mincho", serif;
+  --title: "Zen Antique", "Yu Mincho", "Hiragino Mincho ProN", serif;
+  --body: "Zen Kaku Gothic New", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+
+  --header: 72px;
+  --space: clamp(80px, 10vw, 136px);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+* { margin: 0; }
+html { scroll-behavior: smooth; scroll-padding-top: calc(var(--header) + 8px); -webkit-text-size-adjust: 100%; }
+body {
+  background: var(--abyss);
+  color: var(--paper);
+  font-family: var(--body);
+  font-size: 1rem;
+  line-height: 1.9;
+  overflow-x: clip;
+}
+img, svg { display: block; }
+a { color: inherit; }
+ul { list-style: none; padding: 0; }
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--gold); outline-offset: 4px; }
+[hidden] { display: none !important; }
+
+.wrap { width: min(1200px, 100% - 48px); margin-inline: auto; }
+.section { position: relative; z-index: 2; padding-block: var(--space); }
+.section__head { margin-bottom: 40px; }
+.section__head h2 {
+  font: 400 clamp(2.25rem, 5vw, 3.75rem)/1.15 var(--latin);
+  color: var(--gold);
+}
+.section__head p { margin-top: 10px; color: var(--mist); }
+.skip {
+  position: fixed; left: 16px; top: -80px; z-index: 100;
+  padding: 10px 18px; background: var(--gold); color: var(--abyss);
+}
+.skip:focus { top: 12px; }
+
+#motes { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
+
+/* ---------- ボタン ---------- */
+.button {
+  position: relative; overflow: hidden;
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 52px; padding: 10px 32px;
+  border: 1px solid var(--gold);
+  background: linear-gradient(#8f2140, #5d1129);
+  color: #fff6e6;
+  font: 400 1.0625rem/1.4 var(--title);
+  text-decoration: none;
+  transition: box-shadow .3s, border-color .3s, transform .3s;
+}
+.button::before {           /* ボタンの内側の細い枠 */
+  content: ""; position: absolute; inset: 4px;
+  border: 1px solid rgb(211 174 102 / .35); pointer-events: none;
+}
+.button::after {            /* 光が横切る演出 */
+  content: ""; position: absolute; inset: 0 auto 0 -60%; width: 40%;
+  background: linear-gradient(100deg, transparent, rgb(255 236 200 / .4), transparent);
+  transform: skewX(-18deg); pointer-events: none;
+}
+.button--ghost { background: rgb(22 13 34 / .8); }
+.button--play { font-family: var(--latin); min-height: 48px; }
+@media (hover: hover) {
+  .button:hover { box-shadow: 0 0 28px rgb(166 115 240 / .55); border-color: #f3d79b; transform: translateY(-2px); }
+  .button:hover::after { left: 120%; transition: left .7s ease; }
+}
+.button:active { transform: translateY(1px); }
+.pending {                  /* リンク未設定・準備中のときの表示 */
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 48px; padding: 8px 24px;
+  border: 1px dashed #6b5383; color: var(--mist);
+  font: 400 1rem/1.4 var(--title);
+}
+
+/* ---------- ヘッダー ---------- */
+.header {
+  position: fixed; inset: 0 0 auto; z-index: 20;
+  background: rgb(12 7 19 / .66);
+  border-bottom: 1px solid rgb(211 174 102 / .22);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  transition: background .3s, border-color .3s;
+}
+.header.is-scrolled, .header.is-open { background: rgb(12 7 19 / .93); border-color: rgb(211 174 102 / .45); }
+.header__in { height: var(--header); display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+.brand { display: inline-flex; align-items: center; gap: 12px; text-decoration: none; white-space: nowrap; }
+.brand svg { width: 42px; height: 42px; flex: none; }
+.brand span { font: 400 1.25rem/1 var(--title); }
+.nav ul { display: flex; gap: 6px; }
+.nav a {
+  position: relative; display: block; padding: 10px 14px;
+  font: 400 .9375rem/1.4 var(--latin); text-decoration: none; color: var(--paper);
+  transition: color .2s;
+}
+.nav a::after {
+  content: ""; position: absolute; left: 14px; right: 14px; bottom: 5px; height: 1px;
+  background: var(--gold); transform: scaleX(0); transition: transform .3s;
+}
+.nav a:hover, .nav a[aria-current] { color: var(--gold); }
+.nav a:hover::after, .nav a[aria-current]::after { transform: scaleX(1); }
+.menu { display: none; width: 48px; height: 48px; padding: 12px; border: 0; background: none; margin-right: -12px; }
+.menu i { display: block; height: 2px; background: var(--gold); transition: transform .25s, opacity .25s; }
+.menu i + i { margin-top: 7px; }
+.is-open .menu i:nth-child(1) { transform: translateY(9px) rotate(45deg); }
+.is-open .menu i:nth-child(2) { opacity: 0; }
+.is-open .menu i:nth-child(3) { transform: translateY(-9px) rotate(-45deg); }
+
+/* ---------- メインビジュアル ---------- */
+.hero {
+  position: relative; overflow: hidden;
+  height: clamp(560px, min(100vh, 62vw), 964px);
+  background: radial-gradient(60% 70% at 68% 45%, #2c1648, transparent 75%), var(--abyss);
+}
+.hero__scene {
+  position: absolute; top: 64px; left: 68%; height: calc(100% - 64px);
+  aspect-ratio: 1344 / 756; transform: translateX(-52%);
+}
+.hero__scene img {
+  width: 100%; height: 100%; object-fit: cover;
+  -webkit-mask-image: linear-gradient(90deg, transparent 2%, #000 30%, #000 86%, transparent), linear-gradient(#000 78%, transparent);
+  mask-image: linear-gradient(90deg, transparent 2%, #000 30%, #000 86%, transparent), linear-gradient(#000 78%, transparent);
+  -webkit-mask-composite: source-in; mask-composite: intersect;
+}
+.hero__scene::after {       /* 玉座の宝石から広がる紫の光 */
+  content: ""; position: absolute; left: 66%; top: 15%; width: 34%; aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(closest-side, rgb(190 130 255 / .5), transparent);
+  mix-blend-mode: screen; opacity: .35;
+}
+.hero__crest { display: none; position: absolute; left: 52%; top: 50%; width: 34%; transform: translate(-50%, -50%); opacity: .8; }
+.hero.is-missing .hero__scene img { display: none; }
+.hero.is-missing .hero__crest { display: block; }
+.hero__copy {
+  position: relative; z-index: 2; height: 100%; padding-top: 64px;
+  display: flex; flex-direction: column; justify-content: center; align-items: flex-start;
+}
+.hero h1 {
+  font: 400 clamp(2.75rem, 4.7vw, 4.75rem)/1.14 var(--latin);
+  color: #f6e4bd;
+  text-shadow: 0 2px 24px #0c0713, 0 0 48px rgb(146 80 230 / .7);
+}
+.hero h1 span { display: block; white-space: nowrap; }
+.hero__lead {
+  margin: 24px 0 36px;
+  font: 400 clamp(1.1875rem, 1.75vw, 1.625rem)/1.75 var(--title);
+  text-shadow: 0 0 14px #0c0713, 0 0 6px #0c0713;
+}
+.hero__lead span { display: block; }
+.actions { display: flex; flex-wrap: wrap; gap: 16px; }
+
+/* ---------- ゲームカード ---------- */
+.filters { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 28px; }
+.filters button {
+  min-height: 44px; padding: 6px 18px; border: 1px solid var(--edge); background: var(--hall); color: var(--mist);
+  transition: border-color .2s, color .2s;
+}
+.filters button:hover { border-color: var(--gold); color: var(--paper); }
+.filters button[aria-pressed="true"] { border-color: var(--gold); background: var(--velvet); color: var(--gold); }
+
+.cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; }
+.card {
+  position: relative; display: flex; flex-direction: column;
+  background: linear-gradient(var(--velvet), var(--hall) 55%);
+  border: 1px solid var(--edge);
+  transition: border-color .35s, box-shadow .35s;
+}
+.thumb { position: relative; overflow: hidden; aspect-ratio: 16 / 9; background: radial-gradient(circle at 50% 45%, #3b2160, #120a1c 75%); }
+.thumb img, .thumb > svg { width: 100%; height: 100%; object-fit: cover; transition: transform .6s cubic-bezier(.2, .7, .2, 1); }
+.thumb > svg { padding: 5% 0; }
+.thumb::after {
+  content: ""; position: absolute; inset: 0; opacity: 0; transition: opacity .4s;
+  background: radial-gradient(70% 90% at 50% 100%, rgb(166 115 240 / .5), transparent), linear-gradient(115deg, transparent 38%, rgb(255 238 205 / .28) 50%, transparent 62%);
+}
+@media (hover: hover) {
+  .card:hover { border-color: var(--gold); box-shadow: 0 0 0 1px rgb(211 174 102 / .35), 0 18px 60px -12px rgb(140 80 230 / .6); }
+  .card:hover .thumb img, .card:hover .thumb > svg { transform: scale(1.07); }
+  .card:hover .thumb::after { opacity: 1; }
+}
+.new {
+  position: absolute; left: 14px; top: 0; z-index: 1; padding: 12px 12px 18px;
+  background: var(--wine); color: #ffeecb; font: 400 .875rem/1 var(--latin);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 10px), 0 100%);
+}
+.card__body { flex: 1; display: flex; flex-direction: column; padding: 22px 24px 24px; }
+.card h3 { font: 400 1.375rem/1.45 var(--title); }
+.card h3 a { text-decoration-color: var(--gold); text-underline-offset: 5px; }
+.genres { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.genres li { padding: 1px 10px; border: 1px solid var(--edge); color: #d9c3f5; font-size: .8125rem; }
+.card__text { margin: 14px 0 20px; color: var(--mist); font-size: .9375rem; line-height: 1.8; }
+.card__foot { margin-top: auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.date { color: var(--mist); font-size: .875rem; line-height: 1.6; }
+.date time, .date b { display: block; color: var(--paper); font-weight: 400; font-size: 1rem; }
+.download { color: var(--gold); font-size: .9375rem; text-underline-offset: 4px; }
+.more { display: flex; justify-content: center; margin-top: 40px; }
+
+/* ---------- 最新ゲーム ---------- */
+.release-area { background: linear-gradient(transparent, rgb(74 16 36 / .55) 30%, rgb(74 16 36 / .55) 70%, transparent); }
+.release { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); align-items: center; gap: clamp(32px, 5vw, 72px); }
+.release__art { position: relative; padding: 12px; border: 1px solid var(--gold); background: var(--abyss); box-shadow: 0 0 90px -20px rgb(166 115 240 / .7); }
+.release__art::before, .release__art::after {   /* 額縁の上下の宝石 */
+  content: ""; position: absolute; left: 50%; width: 18px; height: 18px; z-index: 2;
+  background: linear-gradient(135deg, #d9b4ff, #6a2fc0); border: 2px solid var(--gold);
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+.release__art::before { top: 0; } .release__art::after { top: 100%; }
+.release .new { left: 30px; top: 12px; font-size: 1.125rem; padding: 18px 16px 26px; }
+.release h3 { font: 400 clamp(1.75rem, 3.2vw, 2.625rem)/1.4 var(--title); }
+.release h3 span { display: inline-block; }
+.release__text { margin: 18px 0 24px; }
+.release .date { margin-bottom: 28px; }
+.release .genres { margin-top: 14px; }
+
+/* ---------- 更新情報 ---------- */
+.updates { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2.2fr); gap: clamp(24px, 5vw, 72px); }
+.updates .section__head { margin: 0; }
+.log li { display: grid; grid-template-columns: 7em 8.5em 1fr; gap: 4px 16px; align-items: baseline; padding: 20px 4px; border-bottom: 1px solid var(--edge); }
+.log li:first-child { border-top: 1px solid var(--edge); }
+.log time { color: var(--mist); }
+.kind { justify-self: start; padding: 0 12px; font-size: .875rem; background: var(--velvet); color: #dcc7f8; }
+.kind--release { background: var(--wine); color: #ffeecb; }
+.kind--update { background: #4a2a7d; color: #f0e4ff; }
+.kind--fix { background: #35304a; color: #e4def2; }
+.updates .more { justify-content: flex-start; margin-top: 24px; }
+
+/* ---------- サイト紹介 ---------- */
+.about {
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='84'%3E%3Cpath d='M4 84V52C4 30 26 14 48 2c22 12 44 28 44 50v32M14 84V54c0-17 17-31 34-41 17 10 34 24 34 41v30' fill='none' stroke='%2341295c' stroke-width='1.5'/%3E%3C/svg%3E") repeat-x 50% 0,
+    linear-gradient(#160d22, #0c0713);
+  padding-top: calc(var(--space) + 84px);
+}
+.about__grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 28px clamp(32px, 6vw, 88px); align-items: center; }
+.vow { font: 400 clamp(1.75rem, 4.2vw, 3.25rem)/1.6 var(--title); }
+.vow span { display: inline-block; }
+.about__text { max-width: 38em; }
+.about__text p + p { margin-top: 1em; }
+.shelf { margin-top: 64px; }
+.shelf__row { display: flex; align-items: flex-end; gap: clamp(3px, .8vw, 10px); height: clamp(150px, 20vw, 230px); padding-inline: clamp(6px, 2vw, 28px); }
+.spine { position: relative; flex: 1; border: 1px solid #38234f; border-bottom: 0; background: linear-gradient(90deg, #1c1129, #261739 45%, #170e22); }
+.spine.is-out { border: 1px solid rgb(211 174 102 / .7); box-shadow: 0 0 26px -4px rgb(166 115 240 / .8); }
+.spine.is-out::before, .spine.is-out::after { content: ""; position: absolute; left: 0; right: 0; height: 5px; border-block: 1px solid var(--gold); }
+.spine.is-out::before { top: 12%; } .spine.is-out::after { bottom: 12%; }
+.shelf__board { height: 16px; background: linear-gradient(#6d4a34, #2e1b18); border-top: 1px solid var(--gold); }
+.shelf p { margin-top: 18px; color: var(--mist); }
+
+/* ---------- フッター ---------- */
+.footer { position: relative; z-index: 2; background: #08040d; border-top: 1px solid rgb(211 174 102 / .3); padding-block: 48px 32px; }
+.footer__in { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 24px 48px; }
+.footer__nav { display: flex; flex-wrap: wrap; gap: 4px 8px; }
+.footer__nav a, .sns a { display: block; padding: 10px 12px; font: 400 .9375rem/1.4 var(--latin); text-decoration: none; }
+.footer__nav a:hover, .sns a:hover { color: var(--gold); }
+.sns { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; color: var(--mist); }
+.copy { margin-top: 32px; color: var(--mist); font-size: .875rem; }
+
+/* ---------- タブレット・スマートフォン ---------- */
+@media (max-width: 899px) {
+  .hero { height: auto; padding-top: 56px; }
+  .hero__scene { position: relative; top: 0; left: 50%; width: min(190vw, 1000px); height: auto; }
+  .hero__scene img {
+    -webkit-mask-image: linear-gradient(#000 62%, transparent 98%); mask-image: linear-gradient(#000 62%, transparent 98%);
+    -webkit-mask-composite: initial; mask-composite: initial;
+  }
+  .hero__copy { height: auto; padding: 0 0 64px; margin-top: clamp(-130px, -13vw, -44px); align-items: center; text-align: center; }
+  .hero h1 { font-size: clamp(2.125rem, 9.6vw, 4.5rem); }
+  .hero__lead { margin: 16px 0 28px; }
+  .actions { justify-content: center; }
+  .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 800px) {
+  :root { --header: 60px; }
+  .menu { display: block; }
+  .brand svg { width: 36px; height: 36px; }
+  .brand span { font-size: 1.125rem; }
+  .nav {
+    position: absolute; inset: 100% 0 auto; visibility: hidden; opacity: 0; transform: translateY(-8px);
+    background: rgb(12 7 19 / .97); border-bottom: 1px solid rgb(211 174 102 / .45);
+    transition: opacity .2s, transform .2s, visibility .2s;
+  }
+  .is-open .nav { visibility: visible; opacity: 1; transform: none; }
+  .nav ul { display: block; padding: 8px 24px 16px; }
+  .nav a { padding: 15px 4px; font-size: 1.0625rem; border-bottom: 1px solid var(--edge); }
+  .nav li:last-child a { border: 0; }
+  .nav a::after { display: none; }
+  .release, .updates, .about__grid { grid-template-columns: minmax(0, 1fr); }
+  .header { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgb(12 7 19 / .9); }
+}
+@media (max-width: 640px) {
+  .wrap { width: calc(100% - 40px); }
+  .cards { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .log li { grid-template-columns: auto 1fr; }
+  .log p { grid-column: 1 / -1; }
+  .hero .actions { width: 100%; }
+  .hero .button { flex: 1; padding-inline: 12px; }
+  .release .button, .release .pending { width: 100%; }
+}
+
+/* ---------- 動き（OSの「視覚効果を減らす」設定では止まります） ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  .js body { animation: appear .9s ease both; }
+  .hero__scene::after { animation: jewel 5s ease-in-out infinite alternate; }
+  .js .reveal { opacity: 0; transform: translateY(22px); transition: opacity .8s ease, transform .8s ease; }
+  .js .reveal.is-in { opacity: 1; transform: none; }
+  @keyframes appear { from { opacity: 0; } }
+  @keyframes jewel { from { opacity: .2; } to { opacity: .75; } }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { transition-duration: .01ms !important; animation: none !important; }
+}
+</style>
+<script>document.documentElement.classList.add("js");</script>
+</head>
+
+<body>
+<a class="skip" href="#main">本文へ移動</a>
+
+<!-- くり返し使う絵（ロゴ・魔導書） -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="logo" viewBox="0 0 64 64">
+    <path d="M17 27C7 21 8 9 16 4c-1 9 4 13 11 16zM47 27c10-6 9-18 1-23 1 9-4 13-11 16z" fill="#b3263f"/>
+    <path d="M32 28c-6-5-15-6-25-3v29c10-3 19-2 25 3 6-5 15-6 25-3V25c-10-3-19-2-25 3z" fill="#1d1030" stroke="#d3ae66" stroke-width="2"/>
+    <path d="M32 28v29M13 33c5-1 9 0 13 2M13 40c5-1 9 0 13 2M51 33c-5-1-9 0-13 2M51 40c-5-1-9 0-13 2" stroke="#d3ae66" stroke-width="1.6" fill="none"/>
+    <path d="M32 11l5 8-5 9-5-9z" fill="#a673f0" stroke="#d3ae66" stroke-width="1.4"/>
+  </symbol>
+  <symbol id="grimoire" viewBox="0 0 320 200">
+    <path d="M100 14h112c6 0 10 4 10 10v152c0 6-4 10-10 10H100c-8 0-12-5-12-12V26c0-7 4-12 12-12z" fill="var(--cover, #35195c)" stroke="#d3ae66" stroke-width="2"/>
+    <path d="M106 14v172" stroke="#0c0713" stroke-width="3" opacity=".6"/>
+    <path d="M118 28h90v144h-90z" fill="none" stroke="#d3ae66" opacity=".55"/>
+    <path d="M118 48c12 0 20-8 20-20M208 48c-12 0-20-8-20-20M118 152c12 0 20 8 20 20M208 152c-12 0-20 8-20 20" fill="none" stroke="#d3ae66" stroke-width="1.5"/>
+    <path d="M163 52c22 13 34 28 34 48s-12 35-34 48c-22-13-34-28-34-48s12-35 34-48z" fill="#0c0713" fill-opacity=".4" stroke="#d3ae66" stroke-width="1.5"/>
+    <path d="M163 74l15 26-15 26-15-26z" fill="#a673f0" stroke="#f3d79b" stroke-width="1.5"/>
+    <path d="M163 74v52M148 100h30" stroke="#e9d6ff" stroke-width=".8"/>
+    <path d="M214 84h18c4 0 6 3 6 6v20c0 4-2 6-6 6h-18z" fill="#8a6a34" stroke="#f3d79b"/>
+    <circle cx="227" cy="98" r="3" fill="#0c0713"/><path d="M227 99v8" stroke="#0c0713" stroke-width="2.5"/>
+  </symbol>
+</svg>
+
+<canvas id="motes" aria-hidden="true"></canvas>
+
+<header class="header" id="header">
+  <div class="wrap header__in">
+    <a class="brand" href="#home"><svg aria-hidden="true"><use href="#logo"/></svg><span>魔界のゲーム図書館</span></a>
+    <button class="menu" type="button" aria-expanded="false" aria-controls="nav" aria-label="メニューを開く"><i></i><i></i><i></i></button>
+    <nav class="nav" id="nav" aria-label="メインメニュー">
+      <ul>
+        <li><a href="#home">HOME</a></li>
+        <li><a href="#games">GAME</a></li>
+        <li><a href="#new">NEW RELEASE</a></li>
+        <li><a href="#about">ABOUT</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero" id="home">
+    <div class="hero__scene">
+      <img id="heroImage" src="images/demon-queen.jpg" width="1344" height="756" fetchpriority="high"
+           alt="玉座の間で足を組み、こちらを指さして笑う女性魔王。赤い角と黒い翼を持ち、紫の宝石の冠をつけている">
+      <svg class="hero__crest" viewBox="0 0 64 64" aria-hidden="true"><use href="#logo"/></svg>
+    </div>
+    <div class="wrap hero__copy">
+      <h1 lang="en"><span>WELCOME TO</span> <span>THE DEMON</span> <span>REALM</span></h1>
+      <p class="hero__lead"><span>魔王が支配する、</span><span>終わらないゲームの世界へ。</span></p>
+      <div class="actions">
+        <a class="button" href="#games">ゲームを探す</a>
+        <a class="button button--ghost" href="#new">最新ゲーム</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="games" aria-labelledby="gamesTitle">
+    <div class="wrap">
+      <div class="section__head reveal">
+        <h2 id="gamesTitle">GAME</h2>
+        <p id="gamesLead" aria-live="polite"></p>
+      </div>
+      <div class="filters" id="filters" role="group" aria-label="ジャンルで絞り込む" hidden></div>
+      <ul class="cards" id="cards"></ul>
+      <div class="more"><button class="button button--ghost" type="button" id="moreGames" hidden>もっと見る</button></div>
+      <noscript><p>ゲームの一覧を表示するには、ブラウザのJavaScriptを有効にしてください。</p></noscript>
+    </div>
+  </section>
+
+  <section class="section release-area" id="new" aria-labelledby="newTitle">
+    <div class="wrap">
+      <div class="section__head reveal"><h2 id="newTitle">NEW RELEASE</h2></div>
+      <div class="release reveal" id="release"></div>
+    </div>
+  </section>
+
+  <section class="section" id="updates" aria-labelledby="updatesTitle">
+    <div class="wrap updates">
+      <div class="section__head reveal">
+        <h2 id="updatesTitle">UPDATE</h2>
+        <p>新作の公開、アップデート、不具合の修正をお知らせします。</p>
+      </div>
+      <div class="reveal">
+        <ul class="log" id="log"></ul>
+        <div class="more"><button class="button button--ghost" type="button" id="moreLog" hidden>以前の更新を見る</button></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section about" id="about" aria-labelledby="aboutTitle">
+    <div class="wrap">
+      <div class="section__head reveal"><h2 id="aboutTitle">ABOUT</h2></div>
+      <div class="about__grid">
+      <p class="vow reveal"><span>この魔界では、</span><span>2日に1本、</span><span>新しいゲームが生まれる。</span></p>
+      <div class="about__text reveal">
+        <p>「魔界のゲーム図書館」は、個人で制作したオリジナルゲームを無料で公開するサイトです。</p>
+        <p>2日に1本を目標に、新しいゲームを図書館の棚へ加えていきます。気になる一冊を手に取るように、好きなゲームを選んで遊んでください。</p>
+      </div>
+      </div>
+      <div class="shelf reveal">
+        <div class="shelf__row" id="shelf" role="img"></div>
+        <div class="shelf__board"></div>
+        <p id="shelfNote"></p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="wrap">
+    <div class="footer__in">
+      <a class="brand" href="#home"><svg aria-hidden="true"><use href="#logo"/></svg><span>魔界のゲーム図書館</span></a>
+      <nav class="footer__nav" aria-label="フッターメニュー">
+        <a href="#home">HOME</a><a href="#games">GAME</a><a href="#about">ABOUT</a>
+      </nav>
+      <div class="sns" id="sns"></div>
+    </div>
+    <p class="copy">© 2026 ノクポルカ</p>
+  </div>
+</footer>
+
+<script>
+/* ╔══════════════════════════════════════════════════════════╗
+   ║  編集するのはここだけです                                ║
+   ╚══════════════════════════════════════════════════════════╝ */
+
+/* ---- 1. ゲーム ------------------------------------------------
+   公開するたびに、下の見本をコピーして [ ] の中に貼り付けます。
+   並び順は公開日の新しい順に自動で整い、最新の1本が NEW RELEASE に出ます。
+
+  {
+    id: "game-001",                    // 半角英数字。ほかのゲームと重ならない名前
+    title: "ゲームのタイトル",
+    genres: ["パズル"],                // 複数なら ["パズル", "アクション"]
+    text: "短い紹介文",
+    date: "2027-01-01",                // 公開日（年-月-日）
+    thumb: "images/game-001.jpg",      // 横長16:9の画像。無ければ "" で魔導書の絵になります
+    play: "games/game-001/index.html", // 遊べるページ。未設定なら "" で「準備中」と表示
+    detail: "",                        // 個別紹介ページ（作ったら設定）
+    download: "",                      // ダウンロード先（作ったら設定）
+  },
+*/
+const GAMES = [
+
+];
+
+/* ---- 2. 更新情報 ----------------------------------------------
+   type は release（新作公開） / update（アップデート） / fix（不具合修正） / info（お知らせ）
+*/
+const UPDATES = [
+  { date: "2026-12-30", type: "info", text: "「魔界のゲーム図書館」の公開準備を進めています。" },
+];
+
+/* ---- 3. SNS ---------------------------------------------------
+   url を入れたものだけがリンクになります。空のものは画面に出ません。
+*/
+const SNS = [
+  { name: "X", url: "" },
+  { name: "YouTube", url: "" },
+  { name: "Discord", url: "" },
+];
+
+/* ---- 4. 表示の設定 --------------------------------------------- */
+const SETTINGS = {
+  gamesPerPage: 12,   // 最初に並べるゲームの数
+  updatesShown: 6,    // 最初に並べる更新情報の数
+  newDays: 7,         // 公開から何日間カードに NEW を付けるか
+  shelfSize: 15,      // ABOUT の棚の冊数（2日に1本 × 30日）
+};
+
+/* ═════════════ ここから下は、ふだん編集しなくて大丈夫です ═════════════ */
+(() => {
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const byDate = (a, b) => b.date.localeCompare(a.date);
+  const games = [...GAMES].sort(byDate);
+  const updates = [...UPDATES].sort(byDate);
+  const calm = matchMedia("(prefers-reduced-motion: reduce)");
+  const COVERS = ["#35195c", "#5d1430", "#1d2350", "#46204f", "#3d2418"];
+
+  /* 要素を作る小さな道具。文字は必ず文字として入れるので、記号を書いても崩れません */
+  const el = (tag, props = {}, ...children) => {
+    const node = document.createElement(tag);
+    for (const [key, value] of Object.entries(props)) {
+      if (key === "class") node.className = value; else node.setAttribute(key, value);
+    }
+    node.append(...children.filter(Boolean));
+    return node;
+  };
+  const dateText = date => date.replaceAll("-", ".");
+
+  const grimoire = index => {
+    const box = document.createElement("div");
+    box.innerHTML = `<svg viewBox="0 0 320 200" aria-hidden="true" style="--cover:${COVERS[index % COVERS.length]}"><use href="#grimoire"/></svg>`;
+    return box.firstChild;
+  };
+  /* サムネイル。未設定・読み込み失敗のときは魔導書の絵に差し替える */
+  const thumb = (game, index) => {
+    const frame = el("div", { class: "thumb" });
+    if (game?.thumb) {
+      const img = el("img", { src: game.thumb, alt: `${game.title}の画面`, loading: "lazy", width: 640, height: 360 });
+      img.addEventListener("error", () => img.replaceWith(grimoire(index)));
+      frame.append(img);
+    } else frame.append(grimoire(index));
+    return frame;
+  };
+  /* リンク。外部サイトは新しいタブで開く */
+  const link = (url, label, props = {}) => {
+    const outside = /^https?:\/\//.test(url);
+    return el("a", { href: url, ...props, ...(outside ? { target: "_blank", rel: "noopener" } : {}) }, label);
+  };
+  const playButton = game => game.play
+    ? link(game.play, "PLAY", { class: "button button--play", "aria-label": `PLAY ${game.title}` })
+    : el("span", { class: "pending" }, "準備中");
+  const genreList = game => el("ul", { class: "genres", "aria-label": "ジャンル" }, ...(game.genres || []).map(g => el("li", {}, g)));
+  const release = game => el("p", { class: "date" }, "公開日", el("time", { datetime: game.date }, dateText(game.date)));
+  const isNew = game => { const age = Date.now() - new Date(`${game.date}T00:00:00`); return age >= 0 && age < SETTINGS.newDays * 864e5; };
+
+  /* ---- GAME ---- */
+  const gameCard = (game, index) => el("li", { class: "card", id: `card-${game.id}` },
+    isNew(game) && el("span", { class: "new" }, "NEW"),
+    thumb(game, index),
+    el("div", { class: "card__body" },
+      el("h3", {}, game.detail ? link(game.detail, game.title) : game.title),
+      genreList(game),
+      el("p", { class: "card__text" }, game.text),
+      game.download && el("p", { class: "card__text" }, link(game.download, "ダウンロード", { class: "download" })),
+      el("div", { class: "card__foot" }, release(game), playButton(game))));
+
+  const emptyCard = index => el("li", { class: "card" },
+    thumb(null, index),
+    el("div", { class: "card__body" },
+      el("h3", {}, "まだ開かない魔導書"),
+      el("p", { class: "card__text" }, "この枠に入るゲームを準備しています。"),
+      el("div", { class: "card__foot" },
+        el("p", { class: "date" }, "公開日", el("b", {}, "未定")),
+        el("span", { class: "pending" }, "準備中"))));
+
+  let genre = "", limit = SETTINGS.gamesPerPage;
+  const drawGames = () => {
+    const found = games.filter(g => !genre || g.genres?.includes(genre));
+    const cards = found.slice(0, limit).map(g => gameCard(g, games.indexOf(g)));
+    if (!genre) for (let i = cards.length; i < 3; i++) cards.push(emptyCard(i));
+    $("cards").replaceChildren(...cards);
+    $("moreGames").hidden = found.length <= limit;
+    $("gamesLead").textContent = !games.length ? "最初のゲームを準備しています。公開したゲームは、ここに並びます。"
+      : genre ? `${genre}のゲーム ${found.length}本` : `公開中のゲーム ${games.length}本`;
+  };
+  $("moreGames").addEventListener("click", () => {
+    const next = limit; limit += SETTINGS.gamesPerPage; drawGames();
+    $("cards").children[next]?.querySelector("a")?.focus();
+  });
+
+  const genres = [...new Set(games.flatMap(g => g.genres || []))];
+  if (genres.length > 1) {
+    $("filters").hidden = false;
+    ["", ...genres].forEach(name => {
+      const button = el("button", { type: "button", "aria-pressed": String(name === "") }, name || "すべて");
+      button.addEventListener("click", () => {
+        genre = name; limit = SETTINGS.gamesPerPage; drawGames();
+        for (const b of $("filters").children) b.setAttribute("aria-pressed", String(b === button));
+      });
+      $("filters").append(button);
+    });
+  }
+  drawGames();
+
+  /* ---- NEW RELEASE ---- */
+  const latest = games[0];
+  $("release").append(
+    el("div", { class: "release__art" }, latest && el("span", { class: "new" }, "NEW"), thumb(latest, 1)),
+    latest
+      ? el("div", {}, el("h3", {}, latest.title), genreList(latest), el("p", { class: "release__text" }, latest.text), release(latest), playButton(latest))
+      : el("div", {}, el("h3", {}, el("span", {}, "最初の一冊は、"), el("span", {}, "まだ封印の中。")),
+          el("p", { class: "release__text" }, "公開すると、最新のゲームをここで大きく紹介します。進み具合は更新情報でお知らせします。"),
+          el("a", { class: "button button--ghost", href: "#updates" }, "更新情報を見る")));
+
+  /* ---- UPDATE ---- */
+  const KINDS = { release: "新作公開", update: "アップデート", fix: "不具合修正", info: "お知らせ" };
+  const drawLog = count => {
+    $("log").replaceChildren(...updates.slice(0, count).map(u => el("li", {},
+      el("time", { datetime: u.date }, dateText(u.date)),
+      el("span", { class: `kind kind--${u.type}` }, KINDS[u.type] || KINDS.info),
+      el("p", {}, u.text))));
+    $("moreLog").hidden = updates.length <= count;
+  };
+  drawLog(SETTINGS.updatesShown);
+  $("moreLog").addEventListener("click", () => drawLog(updates.length));
+
+  /* ---- ABOUT の棚：公開した数だけ本が埋まる。いっぱいになると新しい棚になる ---- */
+  const size = SETTINGS.shelfSize;
+  const filled = games.length ? (games.length - 1) % size + 1 : 0;
+  const HEIGHTS = [88, 74, 96, 82, 82, 70, 92, 78, 100, 86, 66, 90, 76, 94, 84], WIDTHS = [1.2, .8, 1, 1.4, .9, 1.1, .8, 1.3, 1, .9, 1.2, .8, 1.4, 1, 1.1];
+  for (let i = 0; i < size; i++) {
+    const out = i < filled;
+    $("shelf").append(el("span", { class: out ? "spine is-out" : "spine", style: `height:${HEIGHTS[i % 15]}%;flex-grow:${WIDTHS[i % 15]};${out ? `background:${COVERS[i % COVERS.length]}` : ""}` }));
+  }
+  $("shelf").setAttribute("aria-label", `${size}冊分の本棚。いま${filled}冊が並んでいます`);
+  $("shelfNote").textContent = `2日に1本なら、ひと月で${size}冊。ゲームを公開するたびに、この棚に本が1冊ずつ増えます。いまの蔵書は${games.length}冊です。`;
+
+  /* ---- SNS ---- */
+  const ready = SNS.filter(s => s.url);
+  if (ready.length) $("sns").append(...ready.map(s => link(s.url, s.name)));
+  else $("sns").textContent = "公式SNSは準備中です";
+
+  /* ---- 未設定のリンクを、管理者向けに開発者ツールへ一覧表示 ---- */
+  const unset = [...games.filter(g => !g.play).map(g => `ゲーム「${g.title}」の play`), ...SNS.filter(s => !s.url).map(s => `SNS「${s.name}」の url`)];
+  if (unset.length) console.info("未設定のリンク:\n- " + unset.join("\n- "));
+
+  /* ---- 看板画像が読み込めないとき ---- */
+  const hero = $("heroImage");
+  const heroMissing = () => $("home").classList.add("is-missing");
+  if (hero.complete && !hero.naturalWidth) heroMissing(); else hero.addEventListener("error", heroMissing);
+
+  /* ---- ヘッダーとメニュー ---- */
+  const header = $("header"), menu = header.querySelector(".menu");
+  const setMenu = open => {
+    header.classList.toggle("is-open", open);
+    menu.setAttribute("aria-expanded", String(open));
+    menu.setAttribute("aria-label", open ? "メニューを閉じる" : "メニューを開く");
+  };
+  menu.addEventListener("click", () => setMenu(!header.classList.contains("is-open")));
+  $("nav").addEventListener("click", e => { if (e.target.closest("a")) setMenu(false); });
+  document.addEventListener("click", e => { if (!header.contains(e.target)) setMenu(false); });
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape" && header.classList.contains("is-open")) { setMenu(false); menu.focus(); }
+  });
+
+  const navLinks = [...$("nav").querySelectorAll("a")];
+  const targets = navLinks.map(a => $(a.hash.slice(1)));
+  let queued = false;
+  const onScroll = () => {
+    queued = false;
+    header.classList.toggle("is-scrolled", scrollY > 40);
+    let current = 0;
+    targets.forEach((t, i) => { if (t.getBoundingClientRect().top < innerHeight * .4) current = i; });
+    if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) current = targets.length - 1;
+    navLinks.forEach((a, i) => i === current ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current"));
+  };
+  addEventListener("scroll", () => { if (!queued) { queued = true; requestAnimationFrame(onScroll); } }, { passive: true });
+  onScroll();
+
+  /* ---- スクロールで現れる演出 ---- */
+  const reveals = document.querySelectorAll(".reveal");
+  if ("IntersectionObserver" in window) {
+    const watcher = new IntersectionObserver(entries => entries.forEach(e => {
+      if (e.isIntersecting) { e.target.classList.add("is-in"); watcher.unobserve(e.target); }
+    }), { rootMargin: "0px 0px -8% 0px" });
+    reveals.forEach(r => watcher.observe(r));
+  } else reveals.forEach(r => r.classList.add("is-in"));
+
+  /* ---- 魔法の粒子と羽根。スマホでは数とコマ数を減らし、別タブの間は止める ---- */
+  const canvas = $("motes"), ctx = canvas.getContext("2d");
+  let W, H, light, motes = [], feathers = [], frame = 0, last = 0;
+  const rand = (a, b) => a + Math.random() * (b - a);
+  const glow = document.createElement("canvas");
+  glow.width = glow.height = 64;
+  {
+    const g = glow.getContext("2d"), fill = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+    fill.addColorStop(0, "#fbf0ff"); fill.addColorStop(.18, "rgba(196,140,255,.85)"); fill.addColorStop(1, "rgba(130,60,230,0)");
+    g.fillStyle = fill; g.fillRect(0, 0, 64, 64);
+  }
+  const FEATHER = new Path2D("M2-36C12-25 15-9 10 3L14 1C13 10 8 18 2 23L1 38H-1L-2 23C-7 20-11 14-12 6L-8 8C-13-7-9-26 2-36Z");
+  const setup = () => {
+    light = innerWidth <= 800;
+    const ratio = Math.min(devicePixelRatio || 1, light ? 1 : 1.5);
+    if (W === innerWidth && Math.abs(H - innerHeight) < 120) return;   // スマホのアドレスバーの伸び縮みは無視
+    W = innerWidth; H = innerHeight;
+    canvas.width = W * ratio; canvas.height = H * ratio;
+    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    motes = Array.from({ length: light ? 16 : 46 }, () => ({ x: rand(0, W), y: rand(0, H), r: rand(3, 11), v: rand(6, 20), p: rand(0, 6.3) }));
+    feathers = Array.from({ length: light ? 2 : 6 }, () => ({ x: rand(0, W), y: rand(-H * .3, H), s: rand(.5, 1.05), v: rand(16, 30), p: rand(0, 6.3) }));
+  };
+  /* 魔王の顔には粒子や羽根を重ねない（1 = 表示、0 = 消す） */
+  let face = null;
+  const clear = (x, y) => face ? Math.min(1, Math.max(0, Math.hypot((x - face.x) / face.w, (y - face.y) / face.h) - 1) * 4) : 1;
+  const paint = (time, dt) => {
+    ctx.clearRect(0, 0, W, H);
+    const box = scrollY < innerHeight * 1.2 ? hero.getBoundingClientRect() : null;
+    face = box?.width ? { x: box.left + box.width * .515, y: box.top + box.height * .31, w: box.width * .1, h: box.height * .19 } : null;
+    for (const m of motes) {
+      m.y -= m.v * dt; if (m.y < -20) { m.y = H + 20; m.x = rand(0, W); }
+      const x = m.x + Math.sin(time * .4 + m.p) * 22;
+      ctx.globalAlpha = (.35 + .4 * Math.sin(time * 1.3 + m.p) ** 2) * clear(x, m.y);
+      ctx.drawImage(glow, x - m.r, m.y - m.r, m.r * 2, m.r * 2);
+    }
+    for (const f of feathers) {
+      f.y += f.v * dt; if (f.y > H + 50) { f.y = -50; f.x = rand(0, W); }
+      const x = f.x + Math.sin(time * .7 + f.p) * 46, seen = clear(x, f.y);
+      ctx.save();
+      ctx.translate(x, f.y);
+      ctx.rotate(Math.sin(time * .7 + f.p + 1.2) * .9 + 1.1);
+      ctx.scale(f.s, f.s);
+      ctx.globalAlpha = .9 * seen; ctx.fillStyle = "#1b1226"; ctx.fill(FEATHER);
+      ctx.globalAlpha = .5 * seen; ctx.strokeStyle = "#8d62c4"; ctx.lineWidth = 1; ctx.stroke(FEATHER);
+      ctx.beginPath(); ctx.moveTo(0, -28); ctx.lineTo(0, 30); ctx.stroke();
+      ctx.restore();
+    }
+    ctx.globalAlpha = 1;
+  };
+  const loop = now => {
+    frame = requestAnimationFrame(loop);
+    if (light && now - last < 32) return;
+    paint(now / 1000, Math.min((now - last) / 1000, .05)); last = now;
+  };
+  const run = () => {
+    cancelAnimationFrame(frame);
+    setup();
+    if (calm.matches) ctx.clearRect(0, 0, W, H);
+    else if (!document.hidden) { last = performance.now(); frame = requestAnimationFrame(loop); }
+  };
+  addEventListener("resize", run);
+  document.addEventListener("visibilitychange", run);
+  calm.addEventListener("change", run);
+  run();
+})();
+</script>
+
+<!-- アクセス解析を使うときは、発行されたタグをこの行の下に貼り付けてください -->
+</body>
+</html>

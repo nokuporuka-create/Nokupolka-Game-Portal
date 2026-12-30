@@ -1,0 +1,8 @@
+{
+  // Cloudflareに「publicフォルダの中身をサイトとして公開する」と伝える設定です
+  "name": "nokupolka-game-portal",
+  "compatibility_date": "2026-12-17",
+  "assets": {
+    "directory": "./public"
+  }
+}
